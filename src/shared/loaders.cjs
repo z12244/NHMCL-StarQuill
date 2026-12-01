@@ -86,21 +86,14 @@ class Loaders{
    await noLinks(this.root,stage);
    await fs.mkdir(stage,{recursive:true});
    try {
-     if(pack){
-       const java=await require('./pack-layout.cjs').preparePackBase(this,stage,game,signal,javaOverride);
-       return {root:stage,game,id,java};
-     }
-     const base=this.gameEngine(this.root,game,signal),resolved=await base.resolve();
-     const java=await this.chooseJava(javaOverride??javaRequirement(resolved.meta));
-     await base.prepare();
-     for(const entry of resolved.chain) {
-       const src=layout(this.root,entry.id),dest=layout(stage,entry.id);
-       await writeJSON(dest.json,entry.raw);
-       if(await exists(src.jar)) {
-         try { await fs.link(src.jar,dest.jar); } catch { await fs.copyFile(src.jar,dest.jar); }
-       }
-     }
-     return {root:stage,game,id,java};
+      // The vanilla profile stays private to the staging tree (and its metadata
+      // cache). It is never published as a second visible version: loader
+      // installs fold it into the single requested version later.
+      const java=await require('./pack-layout.cjs').preparePackBase(this,stage,game,signal,javaOverride);
+      // Finish preparing the private base so libraries, assets and the legacy
+      // logging config exist before the loader installer runs.
+      await this.gameEngine(stage,game,signal).prepare();
+      return {root:stage,game,id,java};
    } catch(error) { await this.cleanStage(stage); throw error; }
  }
  async cleanStage(stage) {
@@ -138,6 +131,9 @@ class Loaders{
   try{
    if(spec.loader||!optifine)await this.installInStage(stage,spec,signal);
    if(optifine)await extras.installOptifine(this,stage,spec,optifine,signal);
+   // One installation = one visible version: fold the private vanilla stage
+   // profile into the requested version and drop its inheritsFrom link.
+   await require('./pack-layout.cjs').embedPack(stage.root,stage.id,spec.game,{sourceId:stage.id,allowDownload:true});
    return await this.finish(stage,signal);
   }finally{await this.cleanStage(stage.root);}
  }

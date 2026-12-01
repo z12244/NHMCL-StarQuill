@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $(dpkg --print-architecture) == amd64 ]]
 mkdir -p build dist
-release=stable-1.0.4
-display=v1.0.4
+release=stable-1.0.5
+display=v1.0.5
 archive=${NHMCL_BASE_ASAR:-build/$release.asar}
 if [[ ! -f $archive && -f dist/win-unpacked/resources/app.asar ]]; then
     mkdir -p "$(dirname "$archive")"

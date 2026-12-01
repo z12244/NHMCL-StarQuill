@@ -116,6 +116,8 @@ function main() {
     ],
   };
   fs.writeFileSync(path.join(dist, 'verification.json'), JSON.stringify(report, null, 2));
+  // Keep a per-release copy so previous releases stay auditable.
+  fs.writeFileSync(path.join(dist, 'verification-' + release + '.json'), JSON.stringify(report, null, 2));
   for (const item of results) {
     if (!item.present) console.log(`缺失  ${item.platform}`);
     else console.log(`${item.platform.padEnd(10)} ${(item.size / 1048576).toFixed(1)} MB  ${item.sha256}`);

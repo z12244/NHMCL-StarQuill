@@ -147,6 +147,14 @@ async function exportCrash(context, {code, signal, error = '', fatal = []}, sani
   return {...report, file};
 }
 
+async function acknowledgeCrash(root) {
+  try {
+    const dir = path.join(root, '.starquill', 'crash-reports');
+    await fs.mkdir(dir, {recursive: true});
+    await fs.writeFile(path.join(dir, 'ack.json'), JSON.stringify({acknowledgedAt: new Date().toISOString()}));
+  } catch {}
+}
+
 async function latestCrash(root) {
   const dir = path.join(root, '.starquill', 'crash-reports'), pointer = path.join(dir, 'latest.json');
   try {
@@ -154,10 +162,16 @@ async function latestCrash(root) {
     if ((await fs.stat(pointer)).size > 128 * 1024) return null;
     const report = JSON.parse(await fs.readFile(pointer, 'utf8'));
     if (!REPORT_ID.test(report.id) || !Array.isArray(report.findings)) return null;
+    // A later successful launch acknowledges older reports: keep the archive,
+    // but stop offering it as the current crash.
+    try {
+      const ack = JSON.parse(await fs.readFile(path.join(dir, 'ack.json'), 'utf8'));
+      if (ack?.acknowledgedAt && String(report.createdAt || '') <= String(ack.acknowledgedAt)) return null;
+    } catch {}
     const file = path.join(dir, report.id + '.zip');
     await noLinks(root, file);
     if (!(await fs.stat(file)).isFile()) return null;
     return {...report, file};
   } catch {return null;}
 }
-module.exports = {logBuffer, analyzeCrash, crashBaseline, freshFatalFiles, unexpectedExit, exportCrash, latestCrash};
+module.exports = {logBuffer, analyzeCrash, crashBaseline, freshFatalFiles, unexpectedExit, exportCrash, latestCrash, acknowledgeCrash};

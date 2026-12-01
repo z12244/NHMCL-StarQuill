@@ -31,7 +31,7 @@ const {instanceOptions}=require('../shared/instance-config.cjs');
 const {validateJavaSelection,resolveJavaSelection,validMajor}=require('../shared/java-selection.cjs');
 const {targetInfo}=require('../shared/loaders.cjs');
 const {memorySnapshot,optimizeMemory}=require('../shared/memory.cjs');
-const {logBuffer,crashBaseline,freshFatalFiles,unexpectedExit,exportCrash,latestCrash}=require('../shared/crash-reports.cjs');
+const {logBuffer,crashBaseline,freshFatalFiles,unexpectedExit,exportCrash,latestCrash,acknowledgeCrash}=require('../shared/crash-reports.cjs');
 const crypto=require('node:crypto');
 let catalog,market,externalBusy=false,externalController,externalServer,externalSession,externalTimer;
 let accounts,accountError='',javaItems=[],javaScan,loginController,skinServer;
@@ -384,6 +384,8 @@ ipcMain.handle('launch',async()=>{requireIdle();if(accountError)throw Error(acco
       log('启动时系统可用内存：'+(memorySnapshot().available/1024**3).toFixed(1)+' GB');
     };
     gameStopRequested=false;child=await game.launch();controller=null;status('running','游戏正在运行',100);
+  // A successful start clears the previous crash notice; the report archive stays.
+  lastCrash=null;await acknowledgeCrash(settings.root);send('crash-report',null);
     gameVisibility.started(settings.hideOnGameStart!==false,child.pid);
     let processError='';child.once('error',e=>{processError=e.message;log(e.message);});
     child.once('close',(code,signal)=>{

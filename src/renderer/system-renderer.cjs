@@ -33,6 +33,7 @@
   function showCrash(report, announce = false) {
     $('crash-card').classList.toggle('hidden', !report);
     $('crash-banner').classList.toggle('hidden', !report);
+    document.body.classList.toggle('has-crash-banner', !!report);
     if (!report) return;
     $('crash-summary').textContent = `${report.version} · ${new Date(report.createdAt).toLocaleString('zh-CN')} · 退出代码 ${report.exitCode ?? '无'}`;
     $('crash-path').textContent = report.file;
@@ -46,6 +47,7 @@
     if (announce) toast('游戏意外退出，日志与初步分析已自动保存。点击“查看分析”查看。');
   }
   $('crash-view').onclick = () => page('logs');
+  $('crash-dismiss').onclick = () => { $('crash-banner').classList.add('hidden'); document.body.classList.remove('has-crash-banner'); };
   $('crash-open').onclick = async () => {try {await api.crashFolder();} catch (e) {toast(e.message);}};
   api.onCrash(report => showCrash(report, !!report));
   api.onCrashError(text => {log(text);toast(text);page('logs');});

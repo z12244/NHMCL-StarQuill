@@ -410,3 +410,12 @@ body.reference-ui select.version-picker option:is(:hover,:focus-visible) { backg
 #update-notice[hidden] {display:none}
 #release-dialog {width:min(520px,90vw);background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:20px}
 #release-notes {max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;margin:12px 0}
+/* Crash notice: fixed strip under the header; the home page shifts down so nothing overlaps. */
+body.reference-ui #crash-banner,body.reference-ui[data-reference-page="home"] #crash-banner{position:fixed;left:132px;right:0;top:var(--header);bottom:auto;z-index:30;height:40px;max-height:none;margin:0;padding:0 18px;display:flex;align-items:center;flex-wrap:nowrap;gap:10px;overflow:hidden;white-space:nowrap;border:0;border-bottom:1px solid #bdb18a;border-radius:0;background:#faf1d8;color:#725a2c;font-size:12px}
+body.reference-ui #crash-banner.hidden{display:none}
+body.reference-ui[data-reference-page="logs"] #crash-banner{flex:1 1 auto;max-height:none;overflow:hidden}
+body.reference-ui #crash-banner-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.reference-ui .crash-banner-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+body.reference-ui .crash-banner-actions .text-button{padding:5px 8px;font-size:11px}
+body.reference-ui.has-crash-banner #page-home{top:calc(var(--header) + 40px)}
+body.reference-ui.has-crash-banner .content{padding-top:48px}

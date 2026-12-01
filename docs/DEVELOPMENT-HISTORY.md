@@ -174,3 +174,15 @@ npm run dist
 - 随包附带 minecraft2shell-fix 的 `m2sfix-agent-1.0.0.jar`（MIT，未修改），Windows 上对受影响版本自动注入 `-javaagent`，关闭字体 hinting；设置里可关闭，已装 m2sfix 模组时跳过。
 - 代价是小字号文字略微发虚；这是临时缓解，不是官方修复。
 - **移除条件**：Mojang 发布内置 FreeType ≥ 2.15.0 的版本后，按 [FONT-SAFETY.md](FONT-SAFETY.md) 的清单删除补丁（代码中已有 `TODO(minecraft2shell)` 标记）。
+### 2026-12-01 · beta-1.0.4-versions：一个版本一个目录
+
+- 安装 Fabric / Forge / NeoForge / OptiFine 或整合包时只发布一个版本目录：原版元数据合并进目标版本，不再额外生成可见的 1.21.1 原版目录。
+- 原版只保留私有元数据缓存与共享 libraries/assets，版本列表与 ersions/ 中都只有一个条目。
+- 离线版本包因此不再依赖“父版本”：导出的加载器版本直接是完整版本，导入端不联网校验，已在无网络命名空间下验证。
+- 旧的双目录安装仍可启动；详见 [SINGLE-VERSION.md](SINGLE-VERSION.md)。
+### 2026-12-01 · stable-1.0.5：崩溃提示条优化
+
+- 崩溃提示条改为文档流布局，不再固定悬浮遮挡首页的版本更新卡片。
+- 提示条新增「关闭」按钮，可立即隐藏。
+- 成功启动一次游戏后自动确认旧崩溃：启动器不再展示该提示，崩溃 ZIP 与记录仍保留在 .starquill/crash-reports；之后新发生的崩溃照常提示。
+- 包含 beta-1.0.4-versions 的「一个版本一个目录」安装模型与离线包免父依赖修复。
